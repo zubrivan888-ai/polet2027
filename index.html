@@ -75,6 +75,7 @@
   body button:enabled:active, body .nav button:active, body #participants .classJump button:active {transform:none}
 }
 </style><style>
+#home .classStat{position:relative;overflow:hidden;box-shadow:inset 1px 2px 3px white,inset -2px -4px 8px #4776a02e,0 3px 0 #afc9df80}
 #home .card,.navin::before{
  background:radial-gradient(ellipse 42% 70% at var(--spot,20%) 0%,#fffffff2,transparent),linear-gradient(165deg,#ffffffad,transparent 58%,#ffffff45),var(--gel,#d8ecff);
  box-shadow:inset 1px 2px 3px white,inset -2px -4px 8px #4776a02e,0 4px 0 #afc9df,0 8px 14px #34557d1c;
@@ -91,9 +92,17 @@
 .navin.ready button.on{background:transparent;color:#0865ba}
 @media(prefers-reduced-motion:no-preference){
  .navin.ready::before{transition:transform .39s cubic-bezier(.22,.85,.26,1.12),width .32s ease}
- #home .grid.inView .card{animation:relief5 .65s calc(var(--order,0)*65ms) backwards}
- #home .grid.inView .card::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 32%,#fff9 46%,transparent 50%,#fff7 54%,transparent 63%);animation:glint5 .82s calc(var(--order,0)*65ms) both}
- @keyframes glint5{from{transform:translateX(-104%)}to{transform:translateX(104%)}}
+ #home .grid .card.inView{animation:relief5 .65s calc(var(--order,0)*65ms) backwards}
+ #home .grid .card.inView::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 32%,#fff9 46%,transparent 50%,#fff7 54%,transparent 63%);animation:poletSweep 5.6s calc(var(--order,0)*130ms) infinite backwards}
+ @keyframes poletSweep{0%{transform:translateX(-104%)}18%,100%{transform:translateX(104%)}}
+ #home .card.inView .ico{animation:poletLift 5.6s calc(var(--order,0)*130ms) infinite}
+ @keyframes poletLift{0%,21%,100%{translate:0 0;rotate:0deg}9%{translate:0 -5px;rotate:-7deg}15%{translate:0 1px;rotate:3deg}}
+ #home .classStat::after,.navin.ready button.on::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 30%,#fffb 46%,transparent 55%);animation:poletSweep 6s .45s infinite backwards}
+ #home .classStat:nth-child(2)::after{animation-delay:.64s}
+ #home .classStat:nth-child(3)::after{animation-delay:.83s}
+ .navin.ready button.on{position:relative;overflow:hidden}
+ .navin.ready button.on::after{animation-delay:1.1s}
+
  @keyframes relief5{from{transform:perspective(580px) rotateX(19deg) scale(.93);box-shadow:inset 4px 6px 12px #63687966}70%{transform:perspective(580px) rotateX(-4deg) scale(1.02)}}
 }
 </style></head><body><div class="app">
@@ -184,8 +193,11 @@ document.addEventListener('click', event => {
    card.style.setProperty('--spot',100*(e.clientX-r.left)/r.width+'%');
  },{passive:true});
  if('IntersectionObserver' in window){
-   new IntersectionObserver(([entry])=>grid.classList.toggle('inView',entry.isIntersecting)).observe(grid);
- }else grid.classList.add('inView');
+   const observer=new IntersectionObserver(entries=>{
+     for(const entry of entries) entry.target.classList.toggle('inView',entry.intersectionRatio>=.35);
+   },{threshold:[0,.35],rootMargin:'0px 0px -80px 0px'});
+   grid.querySelectorAll('.card').forEach(card=>observer.observe(card));
+ }else grid.querySelectorAll('.card').forEach(card=>card.classList.add('inView'));
  function align(){
    const tab=nav.querySelector('button.on');
    if(!tab){if(nav.classList.contains('ready'))nav.classList.remove('ready');return}
