@@ -50,6 +50,30 @@
 @media(prefers-reduced-motion:reduce){#participants .classJump button{transition:none}}
 
 .payment-guest{display:block;background:#fff;border-radius:16px;padding:12px;margin:12px 0}.guest-heading{display:flex;gap:8px}.guest-heading input{width:100%;min-width:0;padding:12px;border:1px solid #dfe6ed;border-radius:12px}.payment-guest summary{padding:12px 0;color:#1676d2;cursor:pointer}.payment-inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0 14px}.payment-inputs label{font-size:12px;color:#60758a}.payment-inputs input{width:100%;min-width:0;padding:10px 5px;background:#fff;border:1px solid #dfe6ed;border-radius:10px;font-size:16px}.payment-stage b{font-size:14px}.payment-total{line-height:1.6}.payment-account{margin:10px 0}button:disabled{opacity:.6}
+</style><style>
+@media (prefers-reduced-motion:no-preference) {
+  button:enabled, .row.click, .classStat[onclick] {
+    transition:scale .28s cubic-bezier(.2,1.7,.4,1), background-color .15s, color .15s;
+  }
+  button:enabled:active, .row.click:active, .classStat[onclick]:active {
+    scale:.965; transition-duration:65ms; transition-timing-function:ease-out;
+  }
+  body .card:active, body .nav button:active, body #participants .classJump button:active {transform:none}
+  .card:active .ico {transform:translateY(-3px) rotate(-7deg) scale(1.09)}
+  .card .ico {transition:transform .18s ease-out}
+  .nav button.on span {animation:tabBounce .32s ease-out}
+  .page.active {animation:pageIn .19s ease-out}
+  @keyframes tabBounce {40%{transform:translateY(-3px) scale(1.14)}}
+  @keyframes pageIn {from{opacity:.55;translate:0 6px}}
+  .tapLight {pointer-events:none;position:fixed;z-index:10000;width:76px;height:76px;
+    margin:-38px;border-radius:50%;background:radial-gradient(#1685ee47,transparent 70%);
+    animation:tapFade .32s ease-out forwards}
+  @keyframes tapFade {from{transform:scale(.3)}to{transform:scale(1.35);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce) {
+  body button:enabled, body .nav button, body #participants .classJump button {transition:none}
+  body button:enabled:active, body .nav button:active, body #participants .classJump button:active {transform:none}
+}
 </style></head><body><div class="app">
 <section id="home" class="page active"><div class="top"><div class="brand">П</div><div><h1>МБОУ «Образовательный центр «Полёт»</h1><p>Выпускной 2027 · 11А · 11Б · 11В</p></div></div><div class="hero"><img src="./ChatGPT%20Image%209%20%D1%81%D0%B5%D0%BD%D1%82.%202026%20%D0%B3.%2C%2010_01_03.png" alt="Образовательный центр Полёт"></div><div class="classStats"><div class="classStat"><b>11А</b><strong id="classA">0</strong><small>человек</small></div><div class="classStat"><b>11Б</b><strong id="classB">0</strong><small>человек</small></div><div class="classStat"><b>11В</b><strong id="classV">0</strong><small>человек</small></div></div><div class="grid"><button class="card" onclick="showPage('participants')"><div class="ico">👥</div><b>Участники</b><small>Дети и гости</small></button><button class="card" onclick="showPage('expenses')"><div class="ico">📋</div><b>Расходы</b><small>Смета мероприятия</small></button><button class="card" onclick="showPage('payments')"><div class="ico">₽</div><b>Статус оплаты</b><small>Кто оплатил</small></button><button class="card" onclick="showPage('info')"><div class="ico">ⓘ</div><b>Информация</b><small>Программа и новости</small></button></div><div class="stats"><div><b id="studentTotal">0</b><span>Выпускников</span></div><div><b id="guestTotal">0</b><span>Сопровождающих</span></div><div><b id="peopleTotal">0</b><span>Всего</span></div></div><div class="quote">Хорошие люди<br>делают яркие события!</div></section>
 <section id="participants" class="page"><button class="back" onclick="showPage('home')">← Назад</button><h2>Участники</h2><div class="classJumpIntro"><b id="classJumpTitle">Быстрый переход к классу</b><small>Нажмите, чтобы перейти к списку ↓</small></div>
@@ -108,4 +132,24 @@ function fmtDate(s){if(!s)return'—';const d=new Date(s.replace(' ','T')+'Z');r
 window.addEventListener('scroll',()=>document.getElementById('toTop').classList.toggle('show',window.scrollY>420),{passive:true});
 </script><script src="/payments.js?v=2"></script><script src="/contract710.js?v=1"></script><script src="/invoices710.js?v=20260923"></script><script src="/import-first-payment-11a.js?v=1"></script><script src="/import-first-payment-11v.js?v=1"></script><script src="/import-first-payment-11b.js?v=1"></script><script>
 if(tg?.initData)document.body.classList.add('telegram-app');render();loadServer().then(startSession);updateBackButton();
+</script><script>
+document.addEventListener('click', event => {
+  if (!event.isTrusted || !event.detail || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const control = event.target.closest('button:enabled, .row.click, .classStat[onclick]');
+  if (!control || control.getAttribute('aria-disabled') === 'true') return;
+  const light = document.createElement('i');
+  light.className = 'tapLight';
+  light.style.left = event.clientX + 'px';
+  light.style.top = event.clientY + 'px';
+  document.body.append(light);
+  setTimeout(() => light.remove(), 360);
+  if (event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents) {
+    try {
+      const app = window.Telegram?.WebApp;
+      if (app?.initData && app.isVersionAtLeast?.('6.1') && app.HapticFeedback)
+        app.HapticFeedback.impactOccurred('light');
+      else navigator.vibrate?.(9);
+    } catch {}
+  }
+}, true);
 </script></body></html>
