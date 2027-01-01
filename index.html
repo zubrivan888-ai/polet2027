@@ -74,6 +74,28 @@
   body button:enabled, body .nav button, body #participants .classJump button {transition:none}
   body button:enabled:active, body .nav button:active, body #participants .classJump button:active {transform:none}
 }
+</style><style>
+#home .card,.navin::before{
+ background:radial-gradient(ellipse 42% 70% at var(--spot,20%) 0%,#fffffff2,transparent),linear-gradient(165deg,#ffffffad,transparent 58%,#ffffff45),var(--gel,#d8ecff);
+ box-shadow:inset 1px 2px 3px white,inset -2px -4px 8px #4776a02e,0 4px 0 #afc9df,0 8px 14px #34557d1c;
+}
+#home .card{position:relative;overflow:hidden;isolation:isolate;--gel:#d7ebff}
+#home .card:nth-child(2){--gel:#e4e3fb;--order:1}
+#home .card:nth-child(3){--gel:#d3f2eb;--order:2}
+#home .card:nth-child(4){--gel:#ffead2;--order:3}
+#home .card small{color:#485e73}
+#home .ico{background:#ffffffb8;box-shadow:inset 1px 2px 3px white,0 3px 6px #30568020}
+#home .card:active{translate:0 3px;box-shadow:inset 1px 3px 8px #18395755}
+.navin{position:relative;isolation:isolate}
+.navin.ready::before{content:"";position:absolute;left:0;top:0;bottom:2px;width:var(--width);transform:translateX(var(--left));border-radius:16px;pointer-events:none;z-index:-1;box-shadow:inset 0 2px 2px white,inset 0 -2px 5px #6698cb40,0 2px 4px #23649a26}
+.navin.ready button.on{background:transparent;color:#0865ba}
+@media(prefers-reduced-motion:no-preference){
+ .navin.ready::before{transition:transform .39s cubic-bezier(.22,.85,.26,1.12),width .32s ease}
+ #home .grid.inView .card{animation:relief5 .65s calc(var(--order,0)*65ms) backwards}
+ #home .grid.inView .card::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 32%,#fff9 46%,transparent 50%,#fff7 54%,transparent 63%);animation:glint5 .82s calc(var(--order,0)*65ms) both}
+ @keyframes glint5{from{transform:translateX(-104%)}to{transform:translateX(104%)}}
+ @keyframes relief5{from{transform:perspective(580px) rotateX(19deg) scale(.93);box-shadow:inset 4px 6px 12px #63687966}70%{transform:perspective(580px) rotateX(-4deg) scale(1.02)}}
+}
 </style></head><body><div class="app">
 <section id="home" class="page active"><div class="top"><div class="brand">П</div><div><h1>МБОУ «Образовательный центр «Полёт»</h1><p>Выпускной 2027 · 11А · 11Б · 11В</p></div></div><div class="hero"><img src="./ChatGPT%20Image%209%20%D1%81%D0%B5%D0%BD%D1%82.%202026%20%D0%B3.%2C%2010_01_03.png" alt="Образовательный центр Полёт"></div><div class="classStats"><div class="classStat"><b>11А</b><strong id="classA">0</strong><small>человек</small></div><div class="classStat"><b>11Б</b><strong id="classB">0</strong><small>человек</small></div><div class="classStat"><b>11В</b><strong id="classV">0</strong><small>человек</small></div></div><div class="grid"><button class="card" onclick="showPage('participants')"><div class="ico">👥</div><b>Участники</b><small>Дети и гости</small></button><button class="card" onclick="showPage('expenses')"><div class="ico">📋</div><b>Расходы</b><small>Смета мероприятия</small></button><button class="card" onclick="showPage('payments')"><div class="ico">₽</div><b>Статус оплаты</b><small>Кто оплатил</small></button><button class="card" onclick="showPage('info')"><div class="ico">ⓘ</div><b>Информация</b><small>Программа и новости</small></button></div><div class="stats"><div><b id="studentTotal">0</b><span>Выпускников</span></div><div><b id="guestTotal">0</b><span>Сопровождающих</span></div><div><b id="peopleTotal">0</b><span>Всего</span></div></div><div class="quote">Хорошие люди<br>делают яркие события!</div></section>
 <section id="participants" class="page"><button class="back" onclick="showPage('home')">← Назад</button><h2>Участники</h2><div class="classJumpIntro"><b id="classJumpTitle">Быстрый переход к классу</b><small>Нажмите, чтобы перейти к списку ↓</small></div>
@@ -152,4 +174,28 @@ document.addEventListener('click', event => {
     } catch {}
   }
 }, true);
+</script><script>
+(()=>{
+ const grid=document.querySelector('#home .grid'),nav=document.querySelector('.navin');
+ document.addEventListener('pointerdown',e=>{
+   const card=e.target.closest('#home .card');
+   if(!card)return;
+   const r=card.getBoundingClientRect();
+   card.style.setProperty('--spot',100*(e.clientX-r.left)/r.width+'%');
+ },{passive:true});
+ if('IntersectionObserver' in window){
+   new IntersectionObserver(([entry])=>grid.classList.toggle('inView',entry.isIntersecting)).observe(grid);
+ }else grid.classList.add('inView');
+ function align(){
+   const tab=nav.querySelector('button.on');
+   if(!tab){if(nav.classList.contains('ready'))nav.classList.remove('ready');return}
+   nav.style.setProperty('--left',tab.offsetLeft+'px');
+   nav.style.setProperty('--width',tab.offsetWidth+'px');
+   if(!nav.classList.contains('ready'))nav.classList.add('ready');
+ }
+ align();
+ new MutationObserver(align).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
+ window.addEventListener('resize',align);
+ document.fonts?.ready.then(align);
+})();
 </script></body></html>
