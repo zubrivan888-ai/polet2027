@@ -105,6 +105,39 @@
 
  @keyframes relief5{from{transform:perspective(580px) rotateX(19deg) scale(.93);box-shadow:inset 4px 6px 12px #63687966}70%{transform:perspective(580px) rotateX(-4deg) scale(1.02)}}
 }
+</style><style>
+/* Shared controls on secondary screens */
+body :is(.page:not(#home),.modal,.reportModal) :is(button:enabled,a[href],summary,.row.click):not([hidden]){
+ position:relative;overflow:hidden;isolation:isolate;
+ box-shadow:inset 0 2px 2px #ffffff90,inset 0 -3px 6px #395e8422,0 2px 0 #709bc647,0 4px 8px #36587b10;
+}
+body :is(.page:not(#home),.modal,.reportModal) :is(button:enabled,a[href],summary,.row.click):not([hidden])::before{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:radial-gradient(ellipse 42% 65% at var(--spot,20%) 0%,#ffffff66,transparent),linear-gradient(165deg,#fff2,transparent 58%,#fff1);z-index:-1
+}
+body :is(.page:not(#home),.modal,.reportModal) :is(button:enabled,a[href],summary,.row.click):active{
+ box-shadow:inset 1px 3px 8px #18395744;translate:0 2px
+}
+body #info button.row,body #info .row.click{background:linear-gradient(135deg,#f9fcff,#dceeff)}
+body #info #invoices710-entry{background:linear-gradient(135deg,#fbfaff,#e6e3fc)}
+body #info #receipts710-entry{background:linear-gradient(135deg,#f7fffd,#d6f5eb)}
+body .page .back{border-radius:14px;padding:10px 14px;background:#dceeff;color:#175d98}
+body .page .list-filter,body .page .payment-summary-card{box-shadow:inset 0 1px 2px white,0 3px 10px #36587b12}
+body .page .list-filter :is(input,select):focus{outline:2px solid #3496ed;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){
+ .poletVisible{animation:poletEnter .46s var(--lag,0ms) backwards}
+ .poletVisible::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 32%,#ffffff95 45%,transparent 55%);animation:poletSweep 6s var(--lag,0ms) infinite backwards}
+ .poletVisible :is(.shareReportIcon,.reportIcon,.classJumpMark,.shareReportCopy+svg){animation:poletLift 6s var(--lag,0ms) infinite}
+ @keyframes poletEnter{from{transform:perspective(580px) rotateX(15deg) scale(.96)}70%{transform:perspective(580px) rotateX(-3deg) scale(1.01)}}
+}
+#explist .row{box-shadow:0 3px 10px #36587b12;border-left:3px solid #b5d8fa}
+@media(prefers-reduced-motion:no-preference){
+ #expenses.active #explist .row:nth-child(-n+8){animation:expenseRise .34s ease-out backwards}
+ #explist .row:nth-child(2){animation-delay:55ms!important}
+ #explist .row:nth-child(3){animation-delay:110ms!important}
+ #explist .row:nth-child(n+4){animation-delay:165ms!important}
+ @keyframes expenseRise{from{opacity:.35;translate:0 10px}}
+}
 </style></head><body><div class="app">
 <section id="home" class="page active"><div class="top"><div class="brand">П</div><div><h1>МБОУ «Образовательный центр «Полёт»</h1><p>Выпускной 2027 · 11А · 11Б · 11В</p></div></div><div class="hero"><img src="./ChatGPT%20Image%209%20%D1%81%D0%B5%D0%BD%D1%82.%202026%20%D0%B3.%2C%2010_01_03.png" alt="Образовательный центр Полёт"></div><div class="classStats"><div class="classStat"><b>11А</b><strong id="classA">0</strong><small>человек</small></div><div class="classStat"><b>11Б</b><strong id="classB">0</strong><small>человек</small></div><div class="classStat"><b>11В</b><strong id="classV">0</strong><small>человек</small></div></div><div class="grid"><button class="card" onclick="showPage('participants')"><div class="ico">👥</div><b>Участники</b><small>Дети и гости</small></button><button class="card" onclick="showPage('expenses')"><div class="ico">📋</div><b>Расходы</b><small>Смета мероприятия</small></button><button class="card" onclick="showPage('payments')"><div class="ico">₽</div><b>Статус оплаты</b><small>Кто оплатил</small></button><button class="card" onclick="showPage('info')"><div class="ico">ⓘ</div><b>Информация</b><small>Программа и новости</small></button></div><div class="stats"><div><b id="studentTotal">0</b><span>Выпускников</span></div><div><b id="guestTotal">0</b><span>Сопровождающих</span></div><div><b id="peopleTotal">0</b><span>Всего</span></div></div><div class="quote">Хорошие люди<br>делают яркие события!</div></section>
 <section id="participants" class="page"><button class="back" onclick="showPage('home')">← Назад</button><h2>Участники</h2><div class="classJumpIntro"><b id="classJumpTitle">Быстрый переход к классу</b><small>Нажмите, чтобы перейти к списку ↓</small></div>
@@ -209,5 +242,40 @@ document.addEventListener('click', event => {
  new MutationObserver(align).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
  window.addEventListener('resize',align);
  document.fonts?.ready.then(align);
+})();
+</script><script>
+(()=>{
+ const selector=':is(.page:not(#home),.modal,.reportModal) :is(button,a[href],summary,.row.click)';
+ document.addEventListener('pointerdown',e=>{
+   const el=e.target.closest(selector);
+   if(!el)return;
+   const box=el.getBoundingClientRect();
+   el.style.setProperty('--spot',100*(e.clientX-box.left)/box.width+'%');
+ },{passive:true});
+ if(!window.IntersectionObserver)return;
+ const io=new IntersectionObserver(entries=>{
+   let i=0;
+   for(const {target,intersectionRatio} of entries){
+     const visible=intersectionRatio>=.3;
+     if(visible)target.style.setProperty('--lag',Math.min(i++,5)*85+'ms');
+     target.classList.toggle('poletVisible',visible);
+   }
+ },{threshold:[0,.3]});
+ function scan(node,add){
+   if(node.nodeType!==1)return;
+   function update(el){
+     if(add)io.observe(el);
+     else{io.unobserve(el);el.classList.remove('poletVisible')}
+   }
+   if(node.matches(add?selector:'.poletVisible'))update(node);
+   node.querySelectorAll(add?selector:'button,a,summary,.row.click').forEach(update);
+ }
+ scan(document.body,true);
+ new MutationObserver(records=>{
+   for(const record of records){
+     record.removedNodes.forEach(n=>scan(n,false));
+     record.addedNodes.forEach(n=>scan(n,true));
+   }
+ }).observe(document.body,{childList:true,subtree:true});
 })();
 </script></body></html>
